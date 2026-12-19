@@ -9,11 +9,7 @@ const CORPS_DATA = {
       "Te defines por tu determinación, disciplina interna y capacidad para enfrentar el miedo sin quebrarte. Haces lo correcto incluso cuando nadie está mirando.",
     oath:
       "En el día más brillante, en la noche más oscura,\nningún mal escapará de mi vista.\nQue aquellos que adoran el poder del mal,\nteman mi poder... ¡la luz de Linterna Verde!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
-            <line x1="16" y1="14" x2="48" y2="14"/>
-            <line x1="16" y1="50" x2="48" y2="50"/>
-            <circle cx="32" cy="32" r="13"/>
-          </svg>`
+
   },
   blue: {
     id: "blue",
@@ -25,13 +21,6 @@ const CORPS_DATA = {
       "Mantienes la calma en medio de la tormenta y confías en que las personas y las circunstancias pueden mejorar. Eres un punto de apoyo que recarga a los demás.",
     oath:
       "En días temerosos, en noches furiosas,\ncon corazones fuertes nuestras almas se encienden.\nCuando todo parezca perdido en la guerra de la luz,\nmira a las estrellas... ¡porque la esperanza brilla intensamente!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-            <circle cx="32" cy="32" r="11"/>
-            <path d="M16 18 C24 24, 40 24, 48 18"/>
-            <path d="M16 46 C24 40, 40 40, 48 46"/>
-            <line x1="32" y1="10" x2="32" y2="21"/>
-            <line x1="32" y1="43" x2="32" y2="54"/>
-          </svg>`
   },
   indigo: {
     id: "indigo",
@@ -43,11 +32,6 @@ const CORPS_DATA = {
       "Posees una empatía profunda y una lectura emocional aguda. Antes de juzgar, buscas comprender qué dolor o historia hay detrás de cada persona.",
     oath:
       "Tor lorek san, bor nakka mur,\nNatromo faan tornek wot ur.\nTer Lantern ker lo Abin Sur,\nTaan lek lek nok — Formorrow Sur!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
-            <circle cx="32" cy="32" r="9"/>
-            <polygon points="32,10 42,24 22,24"/>
-            <polygon points="32,54 42,40 22,40"/>
-          </svg>`
   },
   violet: {
     id: "violet",
@@ -59,10 +43,6 @@ const CORPS_DATA = {
       "Tus vínculos son tu motor principal. Vives la lealtad y el afecto con gran intensidad, dispuesto a proteger a los tuyos por encima de todo.",
     oath:
       "Para corazones perdidos y llenos de espanto,\npara aquellos solos en la noche más oscura,\nacepten nuestro anillo y únanse a nuestra lucha,\n¡el amor todo lo conquista con luz violeta!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
-            <polygon points="32,8 39,25 56,32 39,39 32,56 25,39 8,32 25,25"/>
-            <circle cx="32" cy="32" r="5"/>
-          </svg>`
   },
   yellow: {
     id: "yellow",
@@ -74,12 +54,6 @@ const CORPS_DATA = {
       "Valoras el orden, la autoridad firme y el control estratégico. Sabes leer puntos débiles y prefieres imponer respeto antes que mostrar vulnerabilidad.",
     oath:
       "En el día más negro, en la noche más brillante,\ncuídate de tus miedos hechos luz.\nQue aquellos que intenten detener lo que es justo,\nardan como mi poder... ¡el poder de Sinestro!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-            <circle cx="32" cy="32" r="10"/>
-            <path d="M18 14 L24 24 M46 14 L40 24 M18 50 L24 40 M46 50 L40 40"/>
-            <line x1="12" y1="32" x2="22" y2="32"/>
-            <line x1="42" y1="32" x2="52" y2="32"/>
-          </svg>`
   },
   orange: {
     id: "orange",
@@ -91,11 +65,6 @@ const CORPS_DATA = {
       "Tienes una ambición insaciable y un fuerte instinto de protección sobre lo que construyes. Siempre apuntas a conseguir más y cuidar primero lo tuyo.",
     oath:
       "Lo que es mío es mío,\ny lo que es tuyo es mío,\n¡y lo que es de ellos también es mío!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-            <circle cx="32" cy="34" r="12"/>
-            <path d="M22 24 L16 12 M32 22 L32 10 M42 24 L48 12"/>
-            <line x1="20" y1="52" x2="44" y2="52"/>
-          </svg>`
   },
   red: {
     id: "red",
@@ -107,13 +76,6 @@ const CORPS_DATA = {
       "Tu combustible más visceral es la indignación frente a la injusticia o la traición. No olvidas fácil el daño y conviertes la rabia en acción directa.",
     oath:
       "Con sangre e ira de rojo carmesí,\narrancada de un cadáver recién muerto,\njunto con nuestro odio infernal,\n¡los quemaremos a todos... ese es su destino!",
-    svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-            <circle cx="32" cy="32" r="10"/>
-            <path d="M16 18 C22 20, 24 24, 24 24 M48 18 C42 20, 40 24, 40 24"/>
-            <path d="M16 46 C22 44, 24 40, 24 40 M48 46 C42 44, 40 40, 40 40"/>
-            <line x1="32" y1="10" x2="32" y2="22"/>
-            <line x1="32" y1="42" x2="32" y2="54"/>
-          </svg>`
   }
 };
 

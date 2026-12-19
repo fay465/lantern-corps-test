@@ -171,7 +171,7 @@
     }
 
     document.getElementById("result-label").textContent = label;
-    document.getElementById("primary-emblem").innerHTML = ring.svg;
+    document.getElementById("primary-emblem").innerHTML = `<img src="./img/${ring.id}.svg" alt="Emblema de ${ring.name}" />`;
     document.getElementById("primary-name").textContent = ring.name;
     document.getElementById("primary-emotion").textContent =
       EMOTION_LABELS[ring.id] || `Luz de ${ring.emotion}`;
