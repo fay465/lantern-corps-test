@@ -22,7 +22,7 @@
     <!-- Barra de progreso fija -->
     <div id="progress-bar-wrapper" class="progress-sticky">
       <div class="progress-meta">
-        <span id="block-text">Bloque 1 de 5</span>
+        <span>Progreso del test</span>
         <span id="progress-text">0 / 25</span>
       </div>
       <div class="progress-track">
@@ -43,14 +43,11 @@
       <form id="quiz-form" novalidate>
         <div id="questions-container"></div>
 
-        <div class="quiz-nav">
-          <button type="button" id="prev-btn" class="btn btn-secondary hidden">
-            Anterior
-          </button>
-          <button type="button" id="next-btn" class="btn btn-primary nav-right" disabled>
-            Siguiente bloque
-          </button>
-          <button type="submit" id="submit-btn" class="btn btn-primary nav-right hidden" disabled>
+        <div class="submit-wrapper">
+          <p id="validation-msg" class="validation-msg hidden">
+            Responde todas las afirmaciones antes de calcular tu anillo.
+          </p>
+          <button type="submit" id="submit-btn" class="btn btn-primary" disabled>
             Descubrir mi anillo
           </button>
         </div>

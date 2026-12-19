@@ -1,10 +1,28 @@
 (() => {
   const QUESTIONS_PER_BLOCK = 5;
   const TOTAL_BLOCKS = Math.ceil(QUESTIONS.length / QUESTIONS_PER_BLOCK);
+  const AFFINITY_THRESHOLD = 60;
+
+  const EMOTION_LABELS = {
+    green: "Luz de la Voluntad",
+    blue: "Luz de la Esperanza",
+    indigo: "Luz de la Compasión",
+    violet: "Luz del Amor",
+    yellow: "Luz del Miedo / Control",
+    orange: "Luz de la Avaricia",
+    red: "Luz de la Ira"
+  };
 
   const answers = {};
   let currentBlock = 0;
   let latestResults = [];
+  let eligibleRings = [];
+  let activeRingIndex = 0;
+
+  const heroTitle = document.getElementById("hero-title");
+  const heroSubtitle = document.getElementById("hero-subtitle");
+  const defaultTitle = heroTitle.textContent;
+  const defaultSubtitleHTML = heroSubtitle.innerHTML;
 
   const quizSection = document.getElementById("quiz-section");
   const resultSection = document.getElementById("result-section");
@@ -19,6 +37,11 @@
   const submitBtn = document.getElementById("submit-btn");
   const copyBtn = document.getElementById("copy-btn");
   const retryBtn = document.getElementById("retry-btn");
+
+  const affinitySwitcher = document.getElementById("affinity-switcher");
+  const ringPillsContainer = document.getElementById("ring-pills");
+  const prevRingBtn = document.getElementById("prev-ring-btn");
+  const nextRingBtn = document.getElementById("next-ring-btn");
 
   function getBlockQuestions(blockIndex) {
     const start = blockIndex * QUESTIONS_PER_BLOCK;
@@ -133,24 +156,83 @@
       .sort((a, b) => b.percentage - a.percentage || b.score - a.score);
   }
 
+  function renderActiveRing() {
+    const ring = eligibleRings[activeRingIndex];
+    const topPct = latestResults[0].percentage;
+    const tiedCount = latestResults.filter((r) => r.percentage === topPct).length;
+    const rank = latestResults.findIndex((r) => r.id === ring.id) + 1;
+
+    const primaryCard = document.getElementById("primary-card");
+    primaryCard.style.setProperty("--corps-color", ring.color);
+
+    let label = `Afinidad alta · Puesto #${rank}`;
+    if (ring.percentage === topPct) {
+      label = tiedCount > 1 ? "Empate en primer lugar" : "Tu anillo principal";
+    }
+
+    document.getElementById("result-label").textContent = label;
+    document.getElementById("primary-emblem").innerHTML = ring.svg;
+    document.getElementById("primary-name").textContent = ring.name;
+    document.getElementById("primary-emotion").textContent =
+      EMOTION_LABELS[ring.id] || `Luz de ${ring.emotion}`;
+    document.getElementById("primary-percent").textContent =
+      `${ring.percentage}% de afinidad (${ring.score}/${ring.max})`;
+    document.getElementById("primary-desc").textContent = ring.description;
+    document.getElementById("primary-oath").textContent = `"${ring.oath}"`;
+
+    ringPillsContainer.querySelectorAll(".ring-pill").forEach((pill, idx) => {
+      pill.classList.toggle("active", idx === activeRingIndex);
+    });
+  }
+
+  function renderSwitcher() {
+    if (eligibleRings.length <= 1) {
+      affinitySwitcher.classList.add("hidden");
+      ringPillsContainer.innerHTML = "";
+      return;
+    }
+
+    affinitySwitcher.classList.remove("hidden");
+    ringPillsContainer.innerHTML = eligibleRings
+      .map(
+        (ring, idx) => `
+        <button
+          type="button"
+          class="ring-pill${idx === activeRingIndex ? " active" : ""}"
+          data-index="${idx}"
+          style="--pill-color: ${ring.color};"
+        >
+          <span class="ring-pill-dot"></span>
+          <span>${ring.emotion} · ${ring.percentage}%</span>
+        </button>`
+      )
+      .join("");
+  }
+
   function renderResults(results) {
     latestResults = results;
+    eligibleRings = results.filter((r) => r.percentage >= AFFINITY_THRESHOLD);
+    if (eligibleRings.length === 0) {
+      eligibleRings = [results[0]];
+    }
+    activeRingIndex = 0;
+
+    // Actualizar encabezado para la vista de resultados
+    heroTitle.textContent = "Tu Resultado del Espectro";
+    heroSubtitle.textContent =
+      eligibleRings.length > 1
+        ? "El anillo ha escaneado tus respuestas. Explora tus cuerpos con mayor afinidad para ver cuál te representa mejor."
+        : "El anillo ha escaneado tus respuestas. Este es tu perfil completo dentro de los 7 cuerpos.";
+
+    renderSwitcher();
+    renderActiveRing();
+
     const primary = results[0];
     const tied = results.filter(
       (r) => r.id !== primary.id && r.percentage === primary.percentage
     );
-
-    const primaryCard = document.getElementById("primary-card");
-    primaryCard.style.setProperty("--corps-color", primary.color);
-
-    document.getElementById("primary-emblem").innerHTML = primary.svg;
-    document.getElementById("primary-name").textContent = primary.name;
-    document.getElementById("primary-emotion").textContent = `Luz de la ${primary.emotion}`;
-    document.getElementById("primary-percent").textContent = `${primary.percentage}% de afinidad (${primary.score}/${primary.max})`;
-    document.getElementById("primary-desc").textContent = primary.description;
-    document.getElementById("primary-oath").textContent = `"${primary.oath}"`;
-
     const secondaryNote = document.getElementById("secondary-note");
+
     if (tied.length > 0) {
       const names = tied.map((c) => `${c.name} (${c.percentage}%)`).join(", ");
       secondaryNote.textContent = `Empate en primer lugar con: ${names}.`;
@@ -192,14 +274,19 @@
   }
 
   function buildShareText() {
-    const top = latestResults[0];
+    const selected = eligibleRings[activeRingIndex] || latestResults[0];
+    const isCustomPick = selected.id !== latestResults[0].id;
+    const ringHeader = isCustomPick
+      ? `💍 Mi anillo elegido: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`
+      : `💍 Mi anillo: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`;
+
     const lines = latestResults.map(
       (c) => `${c.emoji} ${c.name} (${c.emotion}): ${c.percentage}% (${c.score}/${c.max})`
     );
 
     return [
       "🌌 Test del Espectro Emocional — Lantern Corps (DC)",
-      `💍 Mi anillo: ${top.emoji} ${top.name} (${top.emotion} — ${top.percentage}%)`,
+      ringHeader,
       "",
       "📊 Mi espectro completo:",
       ...lines
@@ -230,6 +317,12 @@
     Object.keys(answers).forEach((k) => delete answers[k]);
     currentBlock = 0;
     latestResults = [];
+    eligibleRings = [];
+    activeRingIndex = 0;
+
+    heroTitle.textContent = defaultTitle;
+    heroSubtitle.innerHTML = defaultSubtitleHTML;
+
     renderCurrentBlock();
 
     resultSection.classList.add("hidden");
@@ -254,6 +347,25 @@
       renderCurrentBlock();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  });
+
+  prevRingBtn.addEventListener("click", () => {
+    if (eligibleRings.length <= 1) return;
+    activeRingIndex = (activeRingIndex - 1 + eligibleRings.length) % eligibleRings.length;
+    renderActiveRing();
+  });
+
+  nextRingBtn.addEventListener("click", () => {
+    if (eligibleRings.length <= 1) return;
+    activeRingIndex = (activeRingIndex + 1) % eligibleRings.length;
+    renderActiveRing();
+  });
+
+  ringPillsContainer.addEventListener("click", (e) => {
+    const pill = e.target.closest(".ring-pill");
+    if (!pill) return;
+    activeRingIndex = parseInt(pill.dataset.index, 10);
+    renderActiveRing();
   });
 
   quizForm.addEventListener("submit", (e) => {
