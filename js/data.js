@@ -152,3 +152,72 @@ const QUESTIONS = [
   { id: 27, corps: "yellow", text: "Si alguien intenta intimidarme o pasarme a llevar, busco la forma de darle vuelta a la situación para que termine dudando de sí mismo." },
   { id: 28, corps: "indigo", penalty: "orange", text: "Me nace ayudar o compartir lo que tengo con alguien que lo necesita, incluso si sé que no voy a recibir nada a cambio." }
 ];
+
+const SECRET_CORPS = {
+  white: {
+    id: "white",
+    name: "White Lantern Corps",
+    emotion: "Vida",
+    emotionLabel: "Luz Blanca de la Vida",
+    badgeText: "Anillo Secreto · Espectro Unificado",
+    noteText: "Final secreto desbloqueado: marcaste afinidad alta (4 o 5) en las 28 afirmaciones.",
+    emoji: "🤍",
+    imgSrc: "./img/White.svg",
+    lightBg: true,
+    color: "#ffffff",
+    rgb: "248, 250, 252",
+    btnBg: "#f8fafc",
+    btnText: "#090c14",
+    description:
+      "Respondiste con intensidad máxima en todas las fuerzas del espectro a la vez. En lugar de ser reclamado por un solo color, canalizaste la fusión de las siete emociones: la Luz Blanca de la Vida.",
+    oath:
+      "¡VIVE!\nEn el día más brillante no habrá noche oscura;\nlas siete luces del espectro se unen en una sola.\nQue todo lo que respira sienta este poder...\n¡la Luz Blanca de la Vida!"
+  },
+  black: {
+    id: "black",
+    name: "Black Lantern Corps",
+    emotion: "Muerte",
+    emotionLabel: "Oscuridad de la Muerte",
+    badgeText: "Anillo Secreto · Ausencia de Luz",
+    noteText: "Final secreto desbloqueado: marcaste rechazo (1 o 2) en las 28 afirmaciones.",
+    emoji: "🖤",
+    imgSrc: "./img/black.svg",
+    lightBg: false,
+    color: "#cbd5e1",
+    rgb: "100, 116, 139",
+    btnBg: "#334155",
+    btnText: "#f8fafc",
+    description:
+      "Ausencia casi total de señal en el Espectro Emocional. Ninguna de las siete luces te reclamó, pero en el vacío absoluto algo más respondió: el anillo negro ha detectado un corazón apagado.",
+    oath:
+      "La noche más oscura cae desde los cielos,\nla oscuridad crece mientras toda luz muere.\nAnhelamos sus corazones y su fin,\n¡por mi mano negra, los muertos se alzarán!"
+  },
+  civilian: {
+    id: "civilian",
+    name: "Civil del Sector 2814",
+    emotion: "Neutralidad",
+    emotionLabel: "Sin Anillo · Nivel de Tibieza Crítico",
+    badgeText: "50% en todo · Ningún anillo te eligió",
+    noteText: "Final secreto desbloqueado: respondiste exactamente 3 en las 28 afirmaciones.",
+    emoji: "🌍",
+    imgSrc: null,
+    lightBg: false,
+    color: "#94a3b8",
+    rgb: "148, 163, 184",
+    btnBg: "#475569",
+    btnText: "#f8fafc",
+    description:
+      "Un anillo de poder bajó a escanearte, detectó un equilibrio tan tibio que no supo qué hacer contigo y siguió de largo buscando a alguien más decidido. Tranquilo: igual alguien tiene que ver las peleas desde la vereda.",
+    oath:
+      "En el día más normal, en la noche más tranquila,\nni muy allá ni muy acá, mejor no me meto.\nQue los héroes se encarguen de salvar la galaxia,\n¡yo prefiero quedarme piola en la Tierra!",
+    svg: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema Sector 2814">
+            <circle cx="48" cy="48" r="44" fill="#131a29" stroke="#64748b" stroke-width="3.5"/>
+            <circle cx="48" cy="40" r="21" stroke="#cbd5e1" stroke-width="2.4"/>
+            <ellipse cx="48" cy="40" rx="10" ry="21" stroke="#64748b" stroke-width="1.8"/>
+            <line x1="27" y1="40" x2="69" y2="40" stroke="#64748b" stroke-width="1.8"/>
+            <path d="M31 30 Q48 35 65 30" stroke="#64748b" stroke-width="1.5"/>
+            <path d="M31 50 Q48 45 65 50" stroke="#64748b" stroke-width="1.5"/>
+            <text x="48" y="78" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.6">2814</text>
+          </svg>`
+  }
+};

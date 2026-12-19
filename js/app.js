@@ -16,6 +16,7 @@
   let latestResults = [];
   let eligibleRings = [];
   let activeRingIndex = 0;
+  let activeSecret = null;
   let currentChartView = "bars";
 
   const emblemCache = {};
@@ -49,14 +50,24 @@
   const spectrumRadar = document.getElementById("spectrum-radar");
   const viewToggle = document.querySelector(".view-toggle");
 
+  function cacheImage(key, src, alt) {
+    const img = new Image();
+    img.src = src;
+    img.alt = alt;
+    img.decoding = "sync";
+    img.decode().catch(() => {});
+    emblemCache[key] = img;
+  }
+
   function preloadEmblems() {
     Object.values(CORPS_DATA).forEach((corps) => {
-      const img = new Image();
-      img.src = `./img/${corps.id}.svg`;
-      img.alt = `Emblema de ${corps.name}`;
-      img.decoding = "sync";
-      img.decode().catch(() => {});
-      emblemCache[corps.id] = img;
+      cacheImage(corps.id, `./img/${corps.id}.svg`, `Emblema de ${corps.name}`);
+    });
+
+    Object.values(SECRET_CORPS).forEach((secret) => {
+      if (secret.imgSrc) {
+        cacheImage(secret.id, secret.imgSrc, `Emblema de ${secret.name}`);
+      }
     });
   }
 
@@ -155,6 +166,21 @@
     updateControls();
   }
 
+  function detectSecretEnding() {
+    const values = QUESTIONS.map((q) => parseInt(answers[q.id], 10));
+
+    if (values.every((v) => v >= 4)) {
+      return SECRET_CORPS.white;
+    }
+    if (values.every((v) => v <= 2)) {
+      return SECRET_CORPS.black;
+    }
+    if (values.every((v) => v === 3)) {
+      return SECRET_CORPS.civilian;
+    }
+    return null;
+  }
+
   function calculateResults() {
     const totals = {};
 
@@ -164,11 +190,10 @@
 
     QUESTIONS.forEach((q) => {
       const val = parseInt(answers[q.id], 10) || 1;
-      const points = val - 1; // Escala 0 a 4 (0% a 100% real)
+      const points = val - 1;
       totals[q.corps].rawScore += points;
       totals[q.corps].max += 4;
 
-      // Descuentos cruzados suaves solo si responde 4 (-0.5) o 5 (-1.0)
       if (q.penalty) {
         if (val === 4) {
           totals[q.penalty].penalty += 0.5;
@@ -294,6 +319,31 @@
     `;
   }
 
+  function renderSecretCard(secret) {
+    applyTheme(secret, true);
+
+    const emblemBox = document.getElementById("primary-emblem");
+    emblemBox.classList.toggle("light-bg", Boolean(secret.lightBg));
+
+    if (secret.imgSrc && emblemCache[secret.id]) {
+      emblemBox.replaceChildren(emblemCache[secret.id]);
+    } else if (secret.svg) {
+      emblemBox.innerHTML = secret.svg;
+    }
+
+    document.getElementById("result-label").textContent =
+      secret.id === "civilian" ? "Anomalía en el escaneo" : "Final secreto desbloqueado";
+    document.getElementById("primary-name").textContent = secret.name;
+    document.getElementById("primary-emotion").textContent = secret.emotionLabel;
+    document.getElementById("primary-percent").textContent = secret.badgeText;
+    document.getElementById("primary-desc").textContent = secret.description;
+    document.getElementById("primary-oath").textContent = `"${secret.oath}"`;
+
+    const secondaryNote = document.getElementById("secondary-note");
+    secondaryNote.textContent = secret.noteText;
+    secondaryNote.classList.remove("hidden");
+  }
+
   function renderActiveRing() {
     const ring = eligibleRings[activeRingIndex];
     const topPct = latestResults[0].percentage;
@@ -310,6 +360,7 @@
     document.getElementById("result-label").textContent = label;
 
     const emblemBox = document.getElementById("primary-emblem");
+    emblemBox.classList.remove("light-bg");
     emblemBox.replaceChildren(emblemCache[ring.id]);
 
     document.getElementById("primary-name").textContent = ring.name;
@@ -324,7 +375,7 @@
   }
 
   function renderSwitcher() {
-    if (eligibleRings.length <= 1) {
+    if (activeSecret || eligibleRings.length <= 1) {
       affinitySwitcher.classList.add("hidden");
       ringPillsContainer.innerHTML = "";
       return;
@@ -366,36 +417,51 @@
 
   function renderResults(results) {
     latestResults = results;
+    activeSecret = detectSecretEnding();
     eligibleRings = results.filter((r) => r.percentage >= AFFINITY_THRESHOLD);
     if (eligibleRings.length === 0) {
       eligibleRings = [results[0]];
     }
     activeRingIndex = 0;
 
-    heroTitle.textContent = "Tu Resultado del Espectro";
-    heroSubtitle.textContent =
-      eligibleRings.length > 1
-        ? "El anillo ha escaneado tus respuestas. Explora tus cuerpos con mayor afinidad para ver cuál te representa mejor."
-        : "El anillo ha escaneado tus respuestas. Este es tu perfil completo dentro de los 7 cuerpos.";
+    if (activeSecret) {
+      heroTitle.textContent =
+        activeSecret.id === "civilian"
+          ? "Escaneo Sin Coincidencias"
+          : "¡Resultado Secreto del Espectro!";
+      heroSubtitle.textContent =
+        activeSecret.id === "civilian"
+          ? "Ninguno de los siete cuerpos logró fijar tu señal emocional."
+          : "Tus respuestas rompieron los límites habituales del Espectro Emocional.";
 
-    renderSwitcher();
-    renderActiveRing();
-
-    const primary = results[0];
-    const tied = results.filter(
-      (r) => r.id !== primary.id && r.percentage === primary.percentage
-    );
-    const secondaryNote = document.getElementById("secondary-note");
-
-    if (tied.length > 0) {
-      const names = tied.map((c) => `${c.name} (${c.percentage}%)`).join(", ");
-      secondaryNote.textContent = `Empate en primer lugar con: ${names}.`;
-      secondaryNote.classList.remove("hidden");
-    } else if (results[1]) {
-      secondaryNote.textContent = `Afinidad secundaria más alta: ${results[1].name} (${results[1].percentage}%).`;
-      secondaryNote.classList.remove("hidden");
+      renderSwitcher();
+      renderSecretCard(activeSecret);
     } else {
-      secondaryNote.classList.add("hidden");
+      heroTitle.textContent = "Tu Resultado del Espectro";
+      heroSubtitle.textContent =
+        eligibleRings.length > 1
+          ? "El anillo ha escaneado tus respuestas. Explora tus cuerpos con mayor afinidad para ver cuál te representa mejor."
+          : "El anillo ha escaneado tus respuestas. Este es tu perfil completo dentro de los 7 cuerpos.";
+
+      renderSwitcher();
+      renderActiveRing();
+
+      const primary = results[0];
+      const tied = results.filter(
+        (r) => r.id !== primary.id && r.percentage === primary.percentage
+      );
+      const secondaryNote = document.getElementById("secondary-note");
+
+      if (tied.length > 0) {
+        const names = tied.map((c) => `${c.name} (${c.percentage}%)`).join(", ");
+        secondaryNote.textContent = `Empate en primer lugar con: ${names}.`;
+        secondaryNote.classList.remove("hidden");
+      } else if (results[1]) {
+        secondaryNote.textContent = `Afinidad secundaria más alta: ${results[1].name} (${results[1].percentage}%).`;
+        secondaryNote.classList.remove("hidden");
+      } else {
+        secondaryNote.classList.add("hidden");
+      }
     }
 
     spectrumBars.innerHTML = results
@@ -427,11 +493,17 @@
   }
 
   function buildShareText() {
-    const selected = eligibleRings[activeRingIndex] || latestResults[0];
-    const isCustomPick = selected.id !== latestResults[0].id;
-    const ringHeader = isCustomPick
-      ? `💍 Mi anillo elegido: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`
-      : `💍 Mi anillo: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`;
+    let ringHeader;
+
+    if (activeSecret) {
+      ringHeader = `💍 Final secreto: ${activeSecret.emoji} ${activeSecret.name} (${activeSecret.emotion})`;
+    } else {
+      const selected = eligibleRings[activeRingIndex] || latestResults[0];
+      const isCustomPick = selected.id !== latestResults[0].id;
+      ringHeader = isCustomPick
+        ? `💍 Mi anillo elegido: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`
+        : `💍 Mi anillo: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`;
+    }
 
     const lines = latestResults.map(
       (c) => `${c.emoji} ${c.name} (${c.emotion}): ${c.percentage}%`
@@ -472,7 +544,9 @@
     latestResults = [];
     eligibleRings = [];
     activeRingIndex = 0;
+    activeSecret = null;
 
+    document.getElementById("primary-emblem").classList.remove("light-bg");
     applyTheme(NEUTRAL_THEME, false);
     heroTitle.textContent = defaultTitle;
     heroSubtitle.innerHTML = defaultSubtitleHTML;
