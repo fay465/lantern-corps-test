@@ -12,8 +12,8 @@
   <div class="app-container">
     <header class="hero">
       <span class="hero-badge">DC · Espectro Emocional</span>
-      <h1>¿Qué Lantern Corps te elegiría?</h1>
-      <p class="hero-subtitle">
+      <h1 id="hero-title">¿Qué Lantern Corps te elegiría?</h1>
+      <p id="hero-subtitle" class="hero-subtitle">
         Evalúa cada afirmación del <strong>1</strong> (Totalmente en desacuerdo) al
         <strong>5</strong> (Totalmente de acuerdo) para calcular tu afinidad exacta con los 7 cuerpos.
       </p>
@@ -22,7 +22,7 @@
     <!-- Barra de progreso fija -->
     <div id="progress-bar-wrapper" class="progress-sticky">
       <div class="progress-meta">
-        <span>Progreso del test</span>
+        <span id="block-text">Bloque 1 de 5</span>
         <span id="progress-text">0 / 25</span>
       </div>
       <div class="progress-track">
@@ -43,11 +43,14 @@
       <form id="quiz-form" novalidate>
         <div id="questions-container"></div>
 
-        <div class="submit-wrapper">
-          <p id="validation-msg" class="validation-msg hidden">
-            Responde todas las afirmaciones antes de calcular tu anillo.
-          </p>
-          <button type="submit" id="submit-btn" class="btn btn-primary" disabled>
+        <div class="quiz-nav">
+          <button type="button" id="prev-btn" class="btn btn-secondary hidden">
+            Anterior
+          </button>
+          <button type="button" id="next-btn" class="btn btn-primary nav-right" disabled>
+            Siguiente bloque
+          </button>
+          <button type="submit" id="submit-btn" class="btn btn-primary nav-right hidden" disabled>
             Descubrir mi anillo
           </button>
         </div>
@@ -57,8 +60,21 @@
     <!-- Sección de Resultados -->
     <section id="result-section" class="hidden" aria-live="polite">
       <article id="primary-card" class="primary-card">
+        <div id="affinity-switcher" class="affinity-switcher hidden">
+          <div class="switcher-controls">
+            <button type="button" id="prev-ring-btn" class="ring-nav-btn" aria-label="Anillo anterior">
+              ‹
+            </button>
+            <div id="ring-pills" class="ring-pills"></div>
+            <button type="button" id="next-ring-btn" class="ring-nav-btn" aria-label="Siguiente anillo">
+              ›
+            </button>
+          </div>
+          <span class="switcher-hint">Anillos con alta afinidad (≥ 60%) — cambia para comparar</span>
+        </div>
+
         <div id="primary-emblem" class="emblem-box"></div>
-        <span class="result-label">Tu anillo principal</span>
+        <span id="result-label" class="result-label">Tu anillo principal</span>
         <h2 id="primary-name"></h2>
         <p id="primary-emotion" class="primary-emotion"></p>
         <div id="primary-percent" class="primary-percent"></div>
