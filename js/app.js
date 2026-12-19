@@ -19,6 +19,19 @@
   let eligibleRings = [];
   let activeRingIndex = 0;
 
+  const emblemCache = {};
+
+  function preloadEmblems() {
+    Object.values(CORPS_DATA).forEach((corps) => {
+      const img = new Image();
+      img.src = `./img/${corps.id}.svg`;
+      img.alt = `Emblema de ${corps.name}`;
+      img.decoding = "sync";
+      img.decode().catch(() => {});
+      emblemCache[corps.id] = img;
+    });
+  }
+
   const heroTitle = document.getElementById("hero-title");
   const heroSubtitle = document.getElementById("hero-subtitle");
   const defaultTitle = heroTitle.textContent;
@@ -171,7 +184,8 @@
     }
 
     document.getElementById("result-label").textContent = label;
-    document.getElementById("primary-emblem").innerHTML = `<img src="./img/${ring.id}.svg" alt="Emblema de ${ring.name}" />`;
+    const emblemBox = document.getElementById("primary-emblem");
+    emblemBox.replaceChildren(emblemCache[ring.id]);
     document.getElementById("primary-name").textContent = ring.name;
     document.getElementById("primary-emotion").textContent =
       EMOTION_LABELS[ring.id] || `Luz de ${ring.emotion}`;
@@ -378,5 +392,6 @@
   copyBtn.addEventListener("click", copyResult);
   retryBtn.addEventListener("click", resetQuiz);
 
+  preloadEmblems();
   renderCurrentBlock();
 })();
