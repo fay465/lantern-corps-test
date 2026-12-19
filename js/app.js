@@ -1,7 +1,7 @@
 (() => {
   const QUESTIONS_PER_BLOCK = 7;
   const TOTAL_BLOCKS = Math.ceil(QUESTIONS.length / QUESTIONS_PER_BLOCK);
-  const AFFINITY_THRESHOLD = 60;
+  const AFFINITY_THRESHOLD = 70;
   const RADAR_ORDER = ["red", "orange", "yellow", "green", "blue", "indigo", "violet"];
 
   const NEUTRAL_THEME = {
