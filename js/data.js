@@ -209,7 +209,7 @@ const SECRET_CORPS = {
     description:
       "Un anillo de poder bajó a escanearte, detectó un equilibrio tan tibio que no supo qué hacer contigo y siguió de largo buscando a alguien más decidido. Tranquilo: igual alguien tiene que ver las peleas desde la vereda.",
     oath:
-      "En el día más normal, en la noche más tranquila,\nni muy allá ni muy acá, mejor no me meto.\nQue los héroes se encarguen de salvar la galaxia,\n¡yo prefiero quedarme piola en la Tierra!",
+      "En el día más normal, en la noche más tranquila,\nni muy allá ni muy acá, mejor no me meto.\nQue los héroes se encarguen de salvar la galaxia,\nque mañana igual hay que levantarse temprano.",
     svg: `<svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema Sector 2814">
             <circle cx="48" cy="48" r="44" fill="#131a29" stroke="#64748b" stroke-width="3.5"/>
             <circle cx="48" cy="40" r="21" stroke="#cbd5e1" stroke-width="2.4"/>
