@@ -1,16 +1,14 @@
 (() => {
-  const QUESTIONS_PER_BLOCK = 5;
+  const QUESTIONS_PER_BLOCK = 7;
   const TOTAL_BLOCKS = Math.ceil(QUESTIONS.length / QUESTIONS_PER_BLOCK);
   const AFFINITY_THRESHOLD = 60;
+  const RADAR_ORDER = ["red", "orange", "yellow", "green", "blue", "indigo", "violet"];
 
-  const EMOTION_LABELS = {
-    green: "Luz de la Voluntad",
-    blue: "Luz de la Esperanza",
-    indigo: "Luz de la Compasión",
-    violet: "Luz del Amor",
-    yellow: "Luz del Miedo / Control",
-    orange: "Luz de la Avaricia",
-    red: "Luz de la Ira"
+  const NEUTRAL_THEME = {
+    color: "#38bdf8",
+    rgb: "56, 189, 248",
+    btnBg: "#38bdf8",
+    btnText: "#061926"
   };
 
   const answers = {};
@@ -18,19 +16,9 @@
   let latestResults = [];
   let eligibleRings = [];
   let activeRingIndex = 0;
+  let currentChartView = "bars";
 
   const emblemCache = {};
-
-  function preloadEmblems() {
-    Object.values(CORPS_DATA).forEach((corps) => {
-      const img = new Image();
-      img.src = `./img/${corps.id}.svg`;
-      img.alt = `Emblema de ${corps.name}`;
-      img.decoding = "sync";
-      img.decode().catch(() => {});
-      emblemCache[corps.id] = img;
-    });
-  }
 
   const heroTitle = document.getElementById("hero-title");
   const heroSubtitle = document.getElementById("hero-subtitle");
@@ -55,6 +43,31 @@
   const ringPillsContainer = document.getElementById("ring-pills");
   const prevRingBtn = document.getElementById("prev-ring-btn");
   const nextRingBtn = document.getElementById("next-ring-btn");
+
+  const spectrumSubtitle = document.getElementById("spectrum-subtitle");
+  const spectrumBars = document.getElementById("spectrum-bars");
+  const spectrumRadar = document.getElementById("spectrum-radar");
+  const viewToggle = document.querySelector(".view-toggle");
+
+  function preloadEmblems() {
+    Object.values(CORPS_DATA).forEach((corps) => {
+      const img = new Image();
+      img.src = `./img/${corps.id}.svg`;
+      img.alt = `Emblema de ${corps.name}`;
+      img.decoding = "sync";
+      img.decode().catch(() => {});
+      emblemCache[corps.id] = img;
+    });
+  }
+
+  function applyTheme(theme, isResultMode) {
+    const root = document.documentElement;
+    root.style.setProperty("--theme-color", theme.color);
+    root.style.setProperty("--theme-rgb", theme.rgb);
+    root.style.setProperty("--theme-btn-bg", theme.btnBg);
+    root.style.setProperty("--theme-btn-text", theme.btnText);
+    document.body.classList.toggle("result-mode", isResultMode);
+  }
 
   function getBlockQuestions(blockIndex) {
     const start = blockIndex * QUESTIONS_PER_BLOCK;
@@ -146,27 +159,139 @@
     const totals = {};
 
     Object.keys(CORPS_DATA).forEach((key) => {
-      totals[key] = { score: 0, max: 0 };
+      totals[key] = { rawScore: 0, penalty: 0, max: 0 };
     });
 
     QUESTIONS.forEach((q) => {
-      const val = parseInt(answers[q.id], 10) || 0;
-      totals[q.corps].score += val;
-      totals[q.corps].max += 5;
+      const val = parseInt(answers[q.id], 10) || 1;
+      const points = val - 1; // Escala 0 a 4 (0% a 100% real)
+      totals[q.corps].rawScore += points;
+      totals[q.corps].max += 4;
+
+      // Descuentos cruzados suaves solo si responde 4 (-0.5) o 5 (-1.0)
+      if (q.penalty) {
+        if (val === 4) {
+          totals[q.penalty].penalty += 0.5;
+        } else if (val === 5) {
+          totals[q.penalty].penalty += 1.0;
+        }
+      }
     });
 
     return Object.keys(CORPS_DATA)
       .map((key) => {
-        const { score, max } = totals[key];
-        const percentage = Math.round((score / max) * 100);
+        const { rawScore, penalty, max } = totals[key];
+        const finalScore = Math.max(0, rawScore - penalty);
+        const percentage = Math.round((finalScore / max) * 100);
         return {
           ...CORPS_DATA[key],
-          score,
+          rawScore,
+          finalScore,
           max,
           percentage
         };
       })
-      .sort((a, b) => b.percentage - a.percentage || b.score - a.score);
+      .sort(
+        (a, b) =>
+          b.percentage - a.percentage ||
+          b.finalScore - a.finalScore ||
+          b.rawScore - a.rawScore
+      );
+  }
+
+  function renderRadarChart(results) {
+    const byId = {};
+    results.forEach((r) => {
+      byId[r.id] = r;
+    });
+
+    const ordered = RADAR_ORDER.map((id) => byId[id]);
+    const cx = 230;
+    const cy = 198;
+    const radius = 122;
+    const count = ordered.length;
+    const levels = [25, 50, 75, 100];
+
+    const getPoint = (index, pct, extraRadius = 0) => {
+      const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
+      const r = (radius * pct) / 100 + extraRadius;
+      return {
+        x: cx + r * Math.cos(angle),
+        y: cy + r * Math.sin(angle),
+        cos: Math.cos(angle),
+        sin: Math.sin(angle)
+      };
+    };
+
+    const gridPolygons = levels
+      .map((lvl) => {
+        const pts = ordered
+          .map((_, idx) => {
+            const p = getPoint(idx, lvl);
+            return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+          })
+          .join(" ");
+        const cls = lvl === 100 ? "radar-grid radar-grid-outer" : "radar-grid";
+        return `<polygon class="${cls}" points="${pts}" />`;
+      })
+      .join("");
+
+    const levelTicks = [25, 50, 75]
+      .map((lvl) => {
+        const y = cy - (radius * lvl) / 100;
+        return `<text class="radar-tick" x="${cx + 6}" y="${(y + 3).toFixed(1)}">${lvl}%</text>`;
+      })
+      .join("");
+
+    const axesLines = ordered
+      .map((_, idx) => {
+        const p = getPoint(idx, 100);
+        return `<line class="radar-axis" x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" />`;
+      })
+      .join("");
+
+    const dataPoints = ordered.map((c, idx) => getPoint(idx, c.percentage));
+    const dataPolygonPts = dataPoints
+      .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+      .join(" ");
+
+    const vertexDots = ordered
+      .map((c, idx) => {
+        const p = dataPoints[idx];
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="${c.color}" stroke="#090c14" stroke-width="1.6" />`;
+      })
+      .join("");
+
+    const axisLabels = ordered
+      .map((c, idx) => {
+        const p = getPoint(idx, 100, 26);
+        let anchor = "middle";
+        if (p.cos > 0.15) anchor = "start";
+        else if (p.cos < -0.15) anchor = "end";
+
+        let yOffset = 0;
+        if (p.sin < -0.85) yOffset = -8;
+        else if (p.sin > 0.75) yOffset = 10;
+
+        const baseY = p.y + yOffset;
+        return `
+          <text x="${p.x.toFixed(1)}" y="${baseY.toFixed(1)}" text-anchor="${anchor}">
+            <tspan class="radar-label-name" x="${p.x.toFixed(1)}" dy="0">${c.shortEmotion}</tspan>
+            <tspan class="radar-label-pct" x="${p.x.toFixed(1)}" dy="15" fill="${c.color}">${c.percentage}%</tspan>
+          </text>`;
+      })
+      .join("");
+
+    spectrumRadar.innerHTML = `
+      <svg class="radar-svg" viewBox="0 0 460 390" role="img" aria-label="Gráfico de radar del Espectro Emocional">
+        ${gridPolygons}
+        ${axesLines}
+        ${levelTicks}
+        <polygon class="radar-area" points="${dataPolygonPts}" />
+        ${vertexDots}
+        ${axisLabels}
+      </svg>
+    `;
   }
 
   function renderActiveRing() {
@@ -175,8 +300,7 @@
     const tiedCount = latestResults.filter((r) => r.percentage === topPct).length;
     const rank = latestResults.findIndex((r) => r.id === ring.id) + 1;
 
-    const primaryCard = document.getElementById("primary-card");
-    primaryCard.style.setProperty("--corps-color", ring.color);
+    applyTheme(ring, true);
 
     let label = `Afinidad alta · Puesto #${rank}`;
     if (ring.percentage === topPct) {
@@ -184,13 +308,13 @@
     }
 
     document.getElementById("result-label").textContent = label;
+
     const emblemBox = document.getElementById("primary-emblem");
     emblemBox.replaceChildren(emblemCache[ring.id]);
+
     document.getElementById("primary-name").textContent = ring.name;
-    document.getElementById("primary-emotion").textContent =
-      EMOTION_LABELS[ring.id] || `Luz de ${ring.emotion}`;
-    document.getElementById("primary-percent").textContent =
-      `${ring.percentage}% de afinidad (${ring.score}/${ring.max})`;
+    document.getElementById("primary-emotion").textContent = ring.emotionLabel;
+    document.getElementById("primary-percent").textContent = `${ring.percentage}% de afinidad`;
     document.getElementById("primary-desc").textContent = ring.description;
     document.getElementById("primary-oath").textContent = `"${ring.oath}"`;
 
@@ -217,10 +341,27 @@
           style="--pill-color: ${ring.color};"
         >
           <span class="ring-pill-dot"></span>
-          <span>${ring.emotion} · ${ring.percentage}%</span>
+          <span>${ring.shortEmotion} · ${ring.percentage}%</span>
         </button>`
       )
       .join("");
+  }
+
+  function setChartView(view) {
+    currentChartView = view;
+    const showRadar = view === "radar";
+
+    spectrumBars.classList.toggle("hidden", showRadar);
+    spectrumRadar.classList.toggle("hidden", !showRadar);
+    spectrumSubtitle.textContent = showRadar
+      ? "Distribución en el espectro cromático"
+      : "Ordenado por afinidad";
+
+    viewToggle.querySelectorAll(".toggle-btn").forEach((btn) => {
+      const isActive = btn.dataset.view === view;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
   }
 
   function renderResults(results) {
@@ -231,7 +372,6 @@
     }
     activeRingIndex = 0;
 
-    // Actualizar encabezado para la vista de resultados
     heroTitle.textContent = "Tu Resultado del Espectro";
     heroSubtitle.textContent =
       eligibleRings.length > 1
@@ -258,8 +398,7 @@
       secondaryNote.classList.add("hidden");
     }
 
-    const barsContainer = document.getElementById("spectrum-bars");
-    barsContainer.innerHTML = results
+    spectrumBars.innerHTML = results
       .map(
         (c) => `
         <div class="bar-row">
@@ -269,10 +408,7 @@
               <strong>${c.name}</strong>
               <span class="bar-emotion">· ${c.emotion}</span>
             </div>
-            <div class="bar-stats">
-              <span class="bar-raw">${c.score}/${c.max}</span>
-              <span class="bar-pct" style="color: ${c.color};">${c.percentage}%</span>
-            </div>
+            <span class="bar-pct" style="color: ${c.color};">${c.percentage}%</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width: ${c.percentage}%; background: ${c.color};"></div>
@@ -280,6 +416,9 @@
         </div>`
       )
       .join("");
+
+    renderRadarChart(results);
+    setChartView(currentChartView);
 
     quizSection.classList.add("hidden");
     progressWrapper.classList.add("hidden");
@@ -295,7 +434,7 @@
       : `💍 Mi anillo: ${selected.emoji} ${selected.name} (${selected.emotion} — ${selected.percentage}%)`;
 
     const lines = latestResults.map(
-      (c) => `${c.emoji} ${c.name} (${c.emotion}): ${c.percentage}% (${c.score}/${c.max})`
+      (c) => `${c.emoji} ${c.name} (${c.emotion}): ${c.percentage}%`
     );
 
     return [
@@ -334,6 +473,7 @@
     eligibleRings = [];
     activeRingIndex = 0;
 
+    applyTheme(NEUTRAL_THEME, false);
     heroTitle.textContent = defaultTitle;
     heroSubtitle.innerHTML = defaultSubtitleHTML;
 
@@ -380,6 +520,12 @@
     if (!pill) return;
     activeRingIndex = parseInt(pill.dataset.index, 10);
     renderActiveRing();
+  });
+
+  viewToggle.addEventListener("click", (e) => {
+    const btn = e.target.closest(".toggle-btn");
+    if (!btn) return;
+    setChartView(btn.dataset.view);
   });
 
   quizForm.addEventListener("submit", (e) => {

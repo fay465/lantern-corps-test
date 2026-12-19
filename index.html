@@ -9,9 +9,14 @@
   <script defer src="./js/app.js"></script>
 </head>
 <body>
+  <!-- Aura ambiental suave que cambia con el anillo en resultados -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb"></div>
+  </div>
+
   <div class="app-container">
     <header class="hero">
-      <span class="hero-badge">DC · Espectro Emocional</span>
+      <span id="hero-badge" class="hero-badge">DC · Espectro Emocional</span>
       <h1 id="hero-title">¿Qué Lantern Corps te elegiría?</h1>
       <p id="hero-subtitle" class="hero-subtitle">
         Evalúa cada afirmación del <strong>1</strong> (Totalmente en desacuerdo) al
@@ -22,8 +27,8 @@
     <!-- Barra de progreso fija -->
     <div id="progress-bar-wrapper" class="progress-sticky">
       <div class="progress-meta">
-        <span id="block-text">Bloque 1 de 5</span>
-        <span id="progress-text">0 / 25</span>
+        <span id="block-text">Bloque 1 de 4</span>
+        <span id="progress-text">0 / 28</span>
       </div>
       <div class="progress-track">
         <div id="progress-fill" class="progress-fill"></div>
@@ -85,10 +90,22 @@
 
       <article class="spectrum-card">
         <div class="spectrum-header">
-          <h3>Tu Espectro Emocional Completo</h3>
-          <span>Ordenado por afinidad</span>
+          <div>
+            <h3>Tu Espectro Emocional Completo</h3>
+            <span id="spectrum-subtitle" class="spectrum-subtitle">Ordenado por afinidad</span>
+          </div>
+          <div class="view-toggle" role="tablist" aria-label="Formato del gráfico">
+            <button type="button" class="toggle-btn active" data-view="bars" role="tab" aria-selected="true">
+              Barras
+            </button>
+            <button type="button" class="toggle-btn" data-view="radar" role="tab" aria-selected="false">
+              Radar
+            </button>
+          </div>
         </div>
+
         <div id="spectrum-bars" class="spectrum-bars"></div>
+        <div id="spectrum-radar" class="spectrum-radar hidden"></div>
       </article>
 
       <div class="result-actions">
