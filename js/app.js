@@ -1,25 +1,38 @@
 (() => {
+  const QUESTIONS_PER_BLOCK = 5;
+  const TOTAL_BLOCKS = Math.ceil(QUESTIONS.length / QUESTIONS_PER_BLOCK);
+
   const answers = {};
+  let currentBlock = 0;
   let latestResults = [];
 
   const quizSection = document.getElementById("quiz-section");
   const resultSection = document.getElementById("result-section");
   const progressWrapper = document.getElementById("progress-bar-wrapper");
+  const blockText = document.getElementById("block-text");
   const progressText = document.getElementById("progress-text");
   const progressFill = document.getElementById("progress-fill");
   const questionsContainer = document.getElementById("questions-container");
   const quizForm = document.getElementById("quiz-form");
+  const prevBtn = document.getElementById("prev-btn");
+  const nextBtn = document.getElementById("next-btn");
   const submitBtn = document.getElementById("submit-btn");
-  const validationMsg = document.getElementById("validation-msg");
   const copyBtn = document.getElementById("copy-btn");
   const retryBtn = document.getElementById("retry-btn");
 
-  function renderQuestions() {
-    questionsContainer.innerHTML = "";
+  function getBlockQuestions(blockIndex) {
+    const start = blockIndex * QUESTIONS_PER_BLOCK;
+    return QUESTIONS.slice(start, start + QUESTIONS_PER_BLOCK);
+  }
 
-    QUESTIONS.forEach((q) => {
+  function renderCurrentBlock() {
+    questionsContainer.innerHTML = "";
+    const blockQuestions = getBlockQuestions(currentBlock);
+
+    blockQuestions.forEach((q) => {
+      const savedVal = answers[q.id];
       const card = document.createElement("div");
-      card.className = "question-card";
+      card.className = `question-card${savedVal !== undefined ? " answered" : ""}`;
       card.dataset.questionId = q.id;
 
       const buttonsHtml = [1, 2, 3, 4, 5]
@@ -27,7 +40,7 @@
           (val) => `
           <button
             type="button"
-            class="rating-btn"
+            class="rating-btn${savedVal === val ? " selected" : ""}"
             data-qid="${q.id}"
             data-value="${val}"
             aria-label="Pregunta ${q.id}, puntuación ${val}"
@@ -49,20 +62,31 @@
 
       questionsContainer.appendChild(card);
     });
+
+    updateControls();
   }
 
-  function updateProgress() {
+  function updateControls() {
     const answeredCount = Object.keys(answers).length;
     const total = QUESTIONS.length;
     const pct = Math.round((answeredCount / total) * 100);
 
+    blockText.textContent = `Bloque ${currentBlock + 1} de ${TOTAL_BLOCKS}`;
     progressText.textContent = `${answeredCount} / ${total}`;
     progressFill.style.width = `${pct}%`;
-    submitBtn.disabled = answeredCount < total;
 
-    if (answeredCount === total) {
-      validationMsg.classList.add("hidden");
-    }
+    const isFirst = currentBlock === 0;
+    const isLast = currentBlock === TOTAL_BLOCKS - 1;
+    const blockComplete = getBlockQuestions(currentBlock).every(
+      (q) => answers[q.id] !== undefined
+    );
+
+    prevBtn.classList.toggle("hidden", isFirst);
+    nextBtn.classList.toggle("hidden", isLast);
+    submitBtn.classList.toggle("hidden", !isLast);
+
+    nextBtn.disabled = !blockComplete;
+    submitBtn.disabled = answeredCount < total;
   }
 
   function handleOptionClick(event) {
@@ -79,7 +103,7 @@
       b.classList.toggle("selected", b === btn);
     });
 
-    updateProgress();
+    updateControls();
   }
 
   function calculateResults() {
@@ -204,9 +228,9 @@
 
   function resetQuiz() {
     Object.keys(answers).forEach((k) => delete answers[k]);
+    currentBlock = 0;
     latestResults = [];
-    renderQuestions();
-    updateProgress();
+    renderCurrentBlock();
 
     resultSection.classList.add("hidden");
     quizSection.classList.remove("hidden");
@@ -216,12 +240,25 @@
 
   questionsContainer.addEventListener("click", handleOptionClick);
 
+  prevBtn.addEventListener("click", () => {
+    if (currentBlock > 0) {
+      currentBlock--;
+      renderCurrentBlock();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (currentBlock < TOTAL_BLOCKS - 1) {
+      currentBlock++;
+      renderCurrentBlock();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
   quizForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (Object.keys(answers).length < QUESTIONS.length) {
-      validationMsg.classList.remove("hidden");
-      return;
-    }
+    if (Object.keys(answers).length < QUESTIONS.length) return;
     const results = calculateResults();
     renderResults(results);
   });
@@ -229,6 +266,5 @@
   copyBtn.addEventListener("click", copyResult);
   retryBtn.addEventListener("click", resetQuiz);
 
-  renderQuestions();
-  updateProgress();
+  renderCurrentBlock();
 })();
