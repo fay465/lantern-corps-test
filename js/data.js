@@ -135,9 +135,9 @@ const QUESTIONS = [
   { id: 14, corps: "indigo", penalty: "yellow", text: "Antes de juzgar a alguien que hizo algo malo, intento entender qué dolor o historia lo llevó a actuar así." },
 
   // Bloque 3
-  { id: 15, corps: "yellow", text: "Siento que el orden y la seguridad solo se mantienen cuando alguien ejerce autoridad firme y pone límites claros." },
+  { id: 15, corps: "yellow", text: "Creo que la mayoría respeta las reglas de verdad solo cuando sabe que habrá consecuencias claras si las rompe." },
   { id: 16, corps: "indigo", penalty: "orange", text: "Si veo a alguien pasando un mal momento, tiendo a priorizar su bienestar emocional incluso si yo también estoy agotado." },
-  { id: 17, corps: "green", text: "No necesito validación externa ni motivación constante para cumplir con lo que dije que iba a hacer." },
+  { id: 17, corps: "green", text: "Puedo comprometerme con algo y sacarlo adelante por mi cuenta, sin depender de que alguien me presione para avanzar." },
   { id: 18, corps: "red", penalty: "green", text: "Cuando algo sale mal por incompetencia o descuido de otro, mi primera reacción interna es una explosión de irritación." },
   { id: 19, corps: "violet", text: "El miedo a perder a las personas que quiero o a quedarme completamente solo es uno de los más grandes que tengo." },
   { id: 20, corps: "orange", penalty: "violet", text: "En el fondo, creo que cada quien debe velar por sus propios intereses y asegurar lo suyo antes de pensar en los demás." },
